@@ -1,9 +1,33 @@
 import NavBar from "@/components/NavBar";
 import FeaturedCard from "@/components/FeaturedCard";
 import PropertyCard from "@/components/PropertyCard";
-import { featuredProperties, marketProperties } from "@/data/mock";
+import Pagination from "@/components/Pagination";
+import { getFeaturedProperties, getMarketProperties } from "@/lib/properties";
+import Link from "next/link";
 
-export default function Home() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default async function Home({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+
+  const pageParam = typeof params.page === "string" ? parseInt(params.page, 10) : 1;
+  const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+
+  const filterParam = typeof params.filter === "string" ? params.filter : undefined;
+  const listingType =
+    filterParam === "sale" || filterParam === "rent" ? filterParam : undefined;
+
+  const [featured, market] = await Promise.all([
+    getFeaturedProperties(),
+    getMarketProperties(page, listingType),
+  ]);
+
+  const filterButtons: { label: string; value?: string }[] = [
+    { label: "All" },
+    { label: "Buy", value: "sale" },
+    { label: "Rent", value: "rent" },
+  ];
+
   return (
     <>
       <NavBar />
@@ -59,55 +83,80 @@ export default function Home() {
         </section>
 
         {/* Featured Collections Section */}
-        <section className="mb-16">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-light text-nordic-dark">Featured Collections</h2>
-              <p className="text-nordic-muted mt-1 text-sm">Curated properties for the discerning eye.</p>
+        {featured.length > 0 && (
+          <section className="mb-16">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <h2 className="text-2xl font-light text-nordic-dark">Featured Collections</h2>
+                <p className="text-nordic-muted mt-1 text-sm">Curated properties for the discerning eye.</p>
+              </div>
+              <a className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity" href="#">
+                View all <span className="material-icons text-sm">arrow_forward</span>
+              </a>
             </div>
-            <a className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity" href="#">
-              View all <span className="material-icons text-sm">arrow_forward</span>
-            </a>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {featuredProperties.map(property => (
-              <FeaturedCard key={property.id} property={property} />
-            ))}
-          </div>
-        </section>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {featured.map(property => (
+                <FeaturedCard key={property.id} property={property} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* New in Market Section */}
         <section>
           <div className="flex items-end justify-between mb-8">
             <div>
               <h2 className="text-2xl font-light text-nordic-dark">New in Market</h2>
-              <p className="text-nordic-muted mt-1 text-sm">Fresh opportunities added this week.</p>
+              <p className="text-nordic-muted mt-1 text-sm">
+                Fresh opportunities added this week.{" "}
+                <span className="text-mosque font-medium">{market.count} properties</span>
+              </p>
             </div>
+
+            {/* Server-rendered filter tabs */}
             <div className="hidden md:flex bg-white p-1 rounded-lg">
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium bg-nordic-dark text-white shadow-sm">All</button>
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium text-nordic-muted hover:text-nordic-dark">Buy</button>
-              <button className="px-4 py-1.5 rounded-md text-sm font-medium text-nordic-muted hover:text-nordic-dark">Rent</button>
+              {filterButtons.map(({ label, value }) => {
+                const isActive = value === listingType || (!value && !listingType);
+                const href = value ? `/?filter=${value}&page=1` : "/?page=1";
+                return (
+                  <Link
+                    key={label}
+                    href={href}
+                    className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-nordic-dark text-white shadow-sm"
+                        : "text-nordic-muted hover:text-nordic-dark"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {marketProperties.map((property, index) => {
-              // Add classes to hide the last two items on certain breakpoints as in the HTML design
-              let displayClass = "";
-              if (index === 4) displayClass = "hidden xl:flex";
-              if (index === 5) displayClass = "hidden lg:flex";
+          {market.data.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {market.data.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 text-nordic-muted">
+              <span className="material-icons text-5xl mb-4 block opacity-30">home_work</span>
+              <p className="text-lg">No properties found for this filter.</p>
+              <Link href="/" className="mt-4 inline-block text-mosque hover:underline">
+                Clear filters
+              </Link>
+            </div>
+          )}
 
-              return (
-                <PropertyCard key={property.id} property={property} className={displayClass} />
-              );
-            })}
-          </div>
-
-          <div className="mt-12 text-center">
-            <button className="px-8 py-3 bg-white border border-nordic-dark/10 hover:border-mosque hover:text-mosque text-nordic-dark font-medium rounded-lg transition-all hover:shadow-md">
-              Load more properties
-            </button>
-          </div>
+          {/* Server-side Pagination */}
+          <Pagination
+            currentPage={market.currentPage}
+            totalPages={market.totalPages}
+            listingType={listingType}
+          />
         </section>
 
       </main>

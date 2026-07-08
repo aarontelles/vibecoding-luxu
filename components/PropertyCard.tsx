@@ -1,4 +1,4 @@
-import type { Property } from "@/data/mock";
+import type { Property } from "@/lib/properties";
 
 interface PropertyCardProps {
   property: Property;
@@ -10,6 +10,11 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
     property.tagColor === "mosque" ? "bg-mosque/90" :
       property.tagColor === "white" ? "bg-white/90 text-nordic-dark" :
         "bg-nordic-dark/90 text-white";
+
+  const formattedPrice =
+    property.listingType === "rent"
+      ? `$${property.price.toLocaleString()}${property.priceSuffix ?? ""}`
+      : `$${property.price.toLocaleString()}`;
 
   return (
     <article className={`bg-white rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col ${className}`}>
@@ -32,8 +37,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
       <div className="p-4 flex flex-col flex-grow">
         <div className="flex justify-between items-baseline mb-2">
           <h3 className="font-bold text-lg text-nordic-dark">
-            {property.price}
-            {property.priceSuffix && <span className="text-sm font-normal text-nordic-muted">{property.priceSuffix}</span>}
+            {formattedPrice}
           </h3>
         </div>
         <h4 className="text-nordic-dark font-medium truncate mb-1">{property.title}</h4>

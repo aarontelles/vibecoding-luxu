@@ -1,4 +1,4 @@
-import type { Property } from "@/data/mock";
+import type { Property } from "@/lib/properties";
 
 interface FeaturedCardProps {
   property: Property;
@@ -35,7 +35,7 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
             </p>
           </div>
           <span className="text-xl font-semibold text-mosque">
-            {property.price}{property.priceSuffix}
+            ${property.price.toLocaleString()}{property.priceSuffix ?? ""}
           </span>
         </div>
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-nordic-dark/5">

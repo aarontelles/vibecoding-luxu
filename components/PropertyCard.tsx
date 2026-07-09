@@ -1,4 +1,5 @@
 import type { Property } from "@/lib/properties";
+import Link from "next/link";
 
 interface PropertyCardProps {
   property: Property;
@@ -17,8 +18,9 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
       : `$${property.price.toLocaleString()}`;
 
   return (
-    <article className={`bg-white rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] overflow-hidden">
+    <Link href={`/properties/${property.slug}`} className={`block h-full ${className}`}>
+      <article className="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 group cursor-pointer h-full flex flex-col">
+        <div className="relative aspect-[4/3] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           alt={property.title}
@@ -52,8 +54,9 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
           <div className="flex items-center gap-1 text-nordic-muted text-xs">
             <span className="material-icons text-sm text-mosque/80">square_foot</span> {property.area}
           </div>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </Link>
   );
 }

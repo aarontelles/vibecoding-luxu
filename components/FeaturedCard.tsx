@@ -1,4 +1,5 @@
 import type { Property } from "@/lib/properties";
+import Link from "next/link";
 
 interface FeaturedCardProps {
   property: Property;
@@ -6,7 +7,7 @@ interface FeaturedCardProps {
 
 export default function FeaturedCard({ property }: FeaturedCardProps) {
   return (
-    <div className="group relative rounded-xl overflow-hidden shadow-soft bg-white cursor-pointer">
+    <Link href={`/properties/${property.slug}`} className="group relative rounded-xl overflow-hidden shadow-soft bg-white cursor-pointer block">
       <div className="aspect-[4/3] w-full overflow-hidden relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -50,6 +51,6 @@ export default function FeaturedCard({ property }: FeaturedCardProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

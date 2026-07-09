@@ -17,6 +17,10 @@ export type Property = {
   isFeatured: boolean;
   listingType: "sale" | "rent" | null;
   propertyType: "house" | "apartment" | "villa" | "penthouse" | null;
+  slug: string;
+  images: string[];
+  lat: number;
+  lng: number;
 };
 
 function mapProperty(row: DbProperty): Property {
@@ -35,6 +39,10 @@ function mapProperty(row: DbProperty): Property {
     isFeatured: row.is_featured,
     listingType: row.listing_type,
     propertyType: row.property_type,
+    slug: row.slug || row.id,
+    images: row.images && row.images.length > 0 ? row.images : [row.image_url],
+    lat: row.lat || 37.4419, // Default to Palo Alto
+    lng: row.lng || -122.1430,
   };
 }
 
@@ -93,4 +101,25 @@ export async function getMarketProperties(
     totalPages,
     currentPage: page,
   };
+}
+
+export async function getPropertyBySlug(slug: string): Promise<Property | null> {
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(slug);
+  const orQuery = isUuid ? `slug.eq.${slug},id.eq.${slug}` : `slug.eq.${slug}`;
+
+  const { data, error } = await supabase
+    .from("properties")
+    .select("*")
+    .or(orQuery)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error fetching property by slug:", JSON.stringify(error, null, 2));
+    return null;
+  }
+  if (!data) {
+    return null;
+  }
+
+  return mapProperty(data as DbProperty);
 }

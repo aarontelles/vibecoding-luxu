@@ -21,4 +21,8 @@ export type DbProperty = {
   listing_type: "sale" | "rent" | null;
   property_type: "house" | "apartment" | "villa" | "penthouse" | null;
   created_at: string;
+  slug: string | null;
+  images: string[] | null;
+  lat: number | null;
+  lng: number | null;
 };

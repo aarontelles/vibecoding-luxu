@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
 import MapDynamic from "@/components/MapDynamic";
+import PropertyGallery from "@/components/PropertyGallery";
 import { getPropertyBySlug } from "@/lib/properties";
 
 type Params = Promise<{ slug: string }>;
@@ -15,8 +16,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const mainImage = property.images[0];
-  const galleryImages = property.images.slice(1);
+
   const formattedPrice =
     property.listingType === "rent"
       ? `$${property.price.toLocaleString()}${property.priceSuffix ?? ""}`
@@ -27,62 +27,13 @@ export default async function PropertyPage({ params }: { params: Params }) {
       <NavBar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
-          <div className="lg:col-span-8 space-y-4">
-            {/* Main Image */}
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl shadow-sm group">
-              <Image
-                alt={property.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                src={mainImage}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 66vw, 800px"
-              />
-              <div className="absolute top-4 left-4 flex gap-2">
-                {property.tag && (
-                  <span
-                    className={`text-xs font-medium px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm ${
-                      property.tagColor === "mosque"
-                        ? "bg-mosque text-white"
-                        : property.tagColor === "white"
-                        ? "bg-white/90 text-nordic-dark"
-                        : "bg-nordic-dark text-white"
-                    }`}
-                  >
-                    {property.tag}
-                  </span>
-                )}
-              </div>
-              <button className="absolute bottom-4 right-4 bg-white/90 hover:bg-white text-nordic-dark px-4 py-2 rounded-lg text-sm font-medium shadow-lg backdrop-blur transition-all flex items-center gap-2">
-                <span className="material-icons text-sm">grid_view</span>
-                View All Photos
-              </button>
-            </div>
-
-            {/* Gallery Images */}
-            {galleryImages.length > 0 && (
-              <div className="flex gap-4 overflow-x-auto hide-scroll pb-2 snap-x">
-                {galleryImages.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex-none w-48 aspect-[4/3] rounded-lg overflow-hidden cursor-pointer snap-start transition-opacity ${
-                      idx === 0
-                        ? "ring-2 ring-mosque ring-offset-2 ring-offset-background-light"
-                        : "opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    <Image
-                      alt={`Gallery image ${idx + 1}`}
-                      className="w-full h-full object-cover"
-                      src={img}
-                      fill
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="lg:col-span-8">
+            <PropertyGallery
+              images={property.images}
+              title={property.title}
+              tag={property.tag}
+              tagColor={property.tagColor}
+            />
           </div>
 
           <div className="lg:col-span-4 relative">

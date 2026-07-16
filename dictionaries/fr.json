@@ -61,5 +61,23 @@
     "parking": "Parking",
     "balcony": "Balcon",
     "garden": "Jardin"
+  },
+  "propertyPage": {
+    "topRatedAgent": "Agent de premier plan",
+    "scheduleVisit": "Planifier une visite",
+    "contactAgent": "Contacter l'agent",
+    "featuresTitle": "Caractéristiques",
+    "areaTitle": "Superficie",
+    "garage": "Garage",
+    "aboutTitle": "À propos de cette maison",
+    "description1": "Découvrez le luxe moderne dans cette maison à l'architecture époustouflante située à ",
+    "description2": ". Conçue en mettant l'accent sur la vie intérieur-extérieur, la résidence présente des murs en verre du sol au plafond qui inondent les intérieurs de lumière naturelle.",
+    "description3": "La cuisine à aire ouverte est équipée d'appareils haut de gamme et d'armoires sur mesure, parfaite pour les passionnés de cuisine. Retirez-vous dans la suite principale, un sanctuaire de relaxation avec une salle de bain inspirée d'un spa.",
+    "readMore": "Lire la suite",
+    "estimatedPayment": "Paiement estimé",
+    "startingFrom": "À partir de",
+    "perMonth": "/mois",
+    "withDown": "avec 20% d'apport",
+    "calculateMortgage": "Calculer l'hypothèque"
   }
 }

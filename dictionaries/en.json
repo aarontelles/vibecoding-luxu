@@ -61,5 +61,23 @@
     "parking": "Parking",
     "balcony": "Balcony",
     "garden": "Garden"
+  },
+  "propertyPage": {
+    "topRatedAgent": "Top Rated Agent",
+    "scheduleVisit": "Schedule Visit",
+    "contactAgent": "Contact Agent",
+    "featuresTitle": "Property Features",
+    "areaTitle": "Area",
+    "garage": "Garage",
+    "aboutTitle": "About this home",
+    "description1": "Experience modern luxury in this architecturally stunning home located in ",
+    "description2": ". Designed with an emphasis on indoor-outdoor living, the residence features floor-to-ceiling glass walls that flood the interiors with natural light.",
+    "description3": "The open-concept kitchen is equipped with top-of-the-line appliances and custom cabinetry, perfect for culinary enthusiasts. Retreat to the primary suite, a sanctuary of relaxation with a spa-inspired bath.",
+    "readMore": "Read more",
+    "estimatedPayment": "Estimated Payment",
+    "startingFrom": "Starting from",
+    "perMonth": "/mo",
+    "withDown": "with 20% down",
+    "calculateMortgage": "Calculate Mortgage"
   }
 }

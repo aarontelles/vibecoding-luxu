@@ -61,5 +61,23 @@
     "parking": "Estacionamiento",
     "balcony": "Balcón",
     "garden": "Jardín"
+  },
+  "propertyPage": {
+    "topRatedAgent": "Agente Destacado",
+    "scheduleVisit": "Agendar Visita",
+    "contactAgent": "Contactar Agente",
+    "featuresTitle": "Características",
+    "areaTitle": "Área",
+    "garage": "Garaje",
+    "aboutTitle": "Acerca de esta casa",
+    "description1": "Experimente el lujo moderno en esta casa arquitectónicamente impresionante ubicada en ",
+    "description2": ". Diseñada con un enfoque en la vida interior-exterior, la residencia cuenta con paredes de vidrio de piso a techo que inundan los interiores con luz natural.",
+    "description3": "La cocina de concepto abierto está equipada con electrodomésticos de primera línea y gabinetes personalizados, perfecta para los entusiastas de la cocina. Retírese a la suite principal, un santuario de relajación con un baño inspirado en un spa.",
+    "readMore": "Leer más",
+    "estimatedPayment": "Pago Estimado",
+    "startingFrom": "Desde",
+    "perMonth": "/mes",
+    "withDown": "con 20% de enganche",
+    "calculateMortgage": "Calcular Hipoteca"
   }
 }

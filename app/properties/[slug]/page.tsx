@@ -5,6 +5,8 @@ import NavBar from "@/components/NavBar";
 import MapDynamic from "@/components/MapDynamic";
 import PropertyGallery from "@/components/PropertyGallery";
 import { getPropertyBySlug } from "@/lib/properties";
+import { cookies } from "next/headers";
+import { getDictionary, Locale, defaultLocale, locales } from "@/lib/i18n";
 
 type Params = Promise<{ slug: string }>;
 
@@ -16,6 +18,10 @@ export default async function PropertyPage({ params }: { params: Params }) {
     notFound();
   }
 
+  const cookieStore = await cookies();
+  const localeCookie = cookieStore.get("luxe_locale")?.value;
+  const locale = (locales.includes(localeCookie as Locale) ? localeCookie : defaultLocale) as Locale;
+  const t = await getDictionary(locale);
 
   const formattedPrice =
     property.listingType === "rent"
@@ -31,7 +37,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             <PropertyGallery
               images={property.images}
               title={property.title}
-              tag={property.tag}
+              tag={property.listingType === "sale" ? t.property.sale : property.listingType === "rent" ? t.property.forRent : property.tag}
               tagColor={property.tagColor}
             />
           </div>
@@ -68,7 +74,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                     </h3>
                     <div className="flex items-center gap-1 text-xs text-mosque font-medium">
                       <span className="material-icons text-[14px]">star</span>
-                      <span>Top Rated Agent</span>
+                      <span>{t.propertyPage.topRatedAgent}</span>
                     </div>
                   </div>
                   <div className="ml-auto flex gap-2">
@@ -85,11 +91,11 @@ export default async function PropertyPage({ params }: { params: Params }) {
                     <span className="material-icons text-xl group-hover:scale-110 transition-transform">
                       calendar_today
                     </span>
-                    Schedule Visit
+                    {t.propertyPage.scheduleVisit}
                   </button>
                   <button className="w-full bg-transparent border border-nordic-dark/10 hover:border-mosque text-nordic-dark/80 hover:text-mosque py-4 px-6 rounded-lg font-medium transition-all flex items-center justify-center gap-2">
                     <span className="material-icons text-xl">mail_outline</span>
-                    Contact Agent
+                    {t.propertyPage.contactAgent}
                   </button>
                 </div>
               </div>
@@ -109,7 +115,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             {/* Features */}
             <div className="bg-white p-8 rounded-xl shadow-sm border border-mosque/5">
               <h2 className="text-lg font-semibold mb-6 text-nordic-dark">
-                Property Features
+                {t.propertyPage.featuresTitle}
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div className="flex flex-col items-center justify-center p-4 bg-mosque/5 rounded-lg border border-mosque/10">
@@ -120,7 +126,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                     {property.area}
                   </span>
                   <span className="text-xs uppercase tracking-wider text-nordic-dark/50">
-                    Area
+                    {t.propertyPage.areaTitle}
                   </span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-mosque/5 rounded-lg border border-mosque/10">
@@ -131,7 +137,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                     {property.beds}
                   </span>
                   <span className="text-xs uppercase tracking-wider text-nordic-dark/50">
-                    Bedrooms
+                    {t.filtersModal.bedrooms}
                   </span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-mosque/5 rounded-lg border border-mosque/10">
@@ -142,7 +148,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                     {property.baths}
                   </span>
                   <span className="text-xs uppercase tracking-wider text-nordic-dark/50">
-                    Bathrooms
+                    {t.filtersModal.bathrooms}
                   </span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 bg-mosque/5 rounded-lg border border-mosque/10">
@@ -151,7 +157,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                   </span>
                   <span className="text-xl font-bold text-nordic-dark">2</span>
                   <span className="text-xs uppercase tracking-wider text-nordic-dark/50">
-                    Garage
+                    {t.propertyPage.garage}
                   </span>
                 </div>
               </div>
@@ -160,24 +166,19 @@ export default async function PropertyPage({ params }: { params: Params }) {
             {/* Description */}
             <div className="bg-white p-8 rounded-xl shadow-sm border border-mosque/5">
               <h2 className="text-lg font-semibold mb-4 text-nordic-dark">
-                About this home
+                {t.propertyPage.aboutTitle}
               </h2>
               <div className="prose prose-slate max-w-none text-nordic-dark/70 leading-relaxed">
                 <p className="mb-4">
-                  Experience modern luxury in this architecturally stunning home
-                  located in {property.location}. Designed with an emphasis on
-                  indoor-outdoor living, the residence features floor-to-ceiling
-                  glass walls that flood the interiors with natural light.
+                  {t.propertyPage.description1} {property.location}
+                  {t.propertyPage.description2}
                 </p>
                 <p>
-                  The open-concept kitchen is equipped with top-of-the-line
-                  appliances and custom cabinetry, perfect for culinary
-                  enthusiasts. Retreat to the primary suite, a sanctuary of
-                  relaxation with a spa-inspired bath.
+                  {t.propertyPage.description3}
                 </p>
               </div>
               <button className="mt-4 text-mosque font-semibold text-sm flex items-center gap-1 hover:gap-2 transition-all">
-                Read more
+                {t.propertyPage.readMore}
                 <span className="material-icons text-sm">arrow_forward</span>
               </button>
             </div>
@@ -185,7 +186,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             {/* Amenities */}
             <div className="bg-white p-8 rounded-xl shadow-sm border border-mosque/5">
               <h2 className="text-lg font-semibold mb-6 text-nordic-dark">
-                Amenities
+                {t.filtersModal.amenities}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
                 {[
@@ -217,16 +218,16 @@ export default async function PropertyPage({ params }: { params: Params }) {
                 </div>
                 <div>
                   <h3 className="font-semibold text-nordic-dark">
-                    Estimated Payment
+                    {t.propertyPage.estimatedPayment}
                   </h3>
                   <p className="text-sm text-nordic-dark/60">
-                    Starting from <strong className="text-mosque">$5,430/mo</strong>{" "}
-                    with 20% down
+                    {t.propertyPage.startingFrom} <strong className="text-mosque">$5,430{t.propertyPage.perMonth}</strong>{" "}
+                    {t.propertyPage.withDown}
                   </p>
                 </div>
               </div>
               <button className="whitespace-nowrap px-4 py-2 bg-white border border-nordic-dark/10 rounded-lg text-sm font-semibold hover:border-mosque transition-colors text-nordic-dark">
-                Calculate Mortgage
+                {t.propertyPage.calculateMortgage}
               </button>
             </div>
           </div>

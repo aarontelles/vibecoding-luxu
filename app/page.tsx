@@ -65,6 +65,12 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     !!filters.minBeds ||
     !!filters.minBaths;
 
+  // Any active filter or search query hides the featured section
+  const isFiltering =
+    hasActiveFilters ||
+    !!filters.listingType ||
+    !!filters.query;
+
   const filterButtons: { label: string; value?: string }[] = [
     { label: "All" },
     { label: "Buy", value: "sale" },
@@ -104,7 +110,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         </section>
 
         {/* Featured Collections Section */}
-        {featured.length > 0 && (
+        {!isFiltering && featured.length > 0 && (
           <section className="mb-16">
             <div className="flex items-end justify-between mb-8">
               <div>

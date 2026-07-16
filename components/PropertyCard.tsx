@@ -4,9 +4,10 @@ import Link from "next/link";
 interface PropertyCardProps {
   property: Property;
   className?: string;
+  dict: any;
 }
 
-export default function PropertyCard({ property, className = "" }: PropertyCardProps) {
+export default function PropertyCard({ property, className = "", dict }: PropertyCardProps) {
   const tagColorClass =
     property.tagColor === "mosque" ? "bg-mosque/90" :
       property.tagColor === "white" ? "bg-white/90 text-nordic-dark" :
@@ -32,7 +33,7 @@ export default function PropertyCard({ property, className = "" }: PropertyCardP
         </button>
         {property.tag && (
           <div className={`absolute bottom-3 left-3 text-xs font-bold px-2 py-1 rounded ${tagColorClass} ${property.tagColor !== 'white' ? 'text-white' : ''}`}>
-            {property.tag}
+            {property.listingType === 'sale' ? dict.property.sale : property.listingType === 'rent' ? dict.property.forRent : property.tag}
           </div>
         )}
       </div>

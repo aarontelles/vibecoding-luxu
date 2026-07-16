@@ -1,0 +1,65 @@
+{
+  "home": {
+    "findYour": "Encuentra tu",
+    "sanctuary": "santuario",
+    "featuredCollections": "Colecciones Destacadas",
+    "featuredSubtitle": "Propiedades selectas para el ojo exigente.",
+    "viewAll": "Ver todo",
+    "newInMarket": "Nuevos en el Mercado",
+    "newSubtitle": "Nuevas oportunidades añadidas esta semana.",
+    "propertiesCount": "propiedades",
+    "noProperties": "No se encontraron propiedades para este filtro.",
+    "clearFilters": "Limpiar filtros"
+  },
+  "nav": {
+    "buy": "Comprar",
+    "rent": "Alquilar",
+    "sell": "Vender",
+    "saved": "Guardados"
+  },
+  "search": {
+    "placeholder": "Buscar por ciudad, barrio o dirección...",
+    "button": "Buscar"
+  },
+  "common": {
+    "all": "Todos",
+    "buy": "Comprar",
+    "rent": "Alquilar",
+    "filters": "Filtros",
+    "any": "Cualquiera",
+    "apply": "Aplicar",
+    "clear": "Limpiar"
+  },
+  "propertyType": {
+    "house": "Casa",
+    "apartment": "Apartamento",
+    "villa": "Villa",
+    "penthouse": "Ático"
+  },
+  "property": {
+    "beds": "Hab",
+    "baths": "Baños",
+    "area": "m²",
+    "sale": "EN VENTA",
+    "forRent": "EN ALQUILER"
+  },
+  "filtersModal": {
+    "title": "Filtros",
+    "location": "Ubicación",
+    "anyLocation": "Cualquier ubicación",
+    "priceRange": "Rango de Precio",
+    "propertyType": "Tipo de Propiedad",
+    "bedrooms": "Habitaciones",
+    "bathrooms": "Baños",
+    "amenities": "Comodidades"
+  },
+  "amenities": {
+    "pool": "Piscina",
+    "gym": "Gimnasio",
+    "smart-home": "Casa Inteligente",
+    "security": "Seguridad",
+    "parking": "Estacionamiento",
+    "balcony": "Balcón",
+    "garden": "Jardín"
+  }
+}

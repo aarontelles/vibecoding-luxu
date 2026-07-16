@@ -1,0 +1,65 @@
+{
+  "home": {
+    "findYour": "Find your",
+    "sanctuary": "sanctuary",
+    "featuredCollections": "Featured Collections",
+    "featuredSubtitle": "Curated properties for the discerning eye.",
+    "viewAll": "View all",
+    "newInMarket": "New in Market",
+    "newSubtitle": "Fresh opportunities added this week.",
+    "propertiesCount": "properties",
+    "noProperties": "No properties found for this filter.",
+    "clearFilters": "Clear filters"
+  },
+  "nav": {
+    "buy": "Buy",
+    "rent": "Rent",
+    "sell": "Sell",
+    "saved": "Saved Homes"
+  },
+  "search": {
+    "placeholder": "Search by city, neighborhood, or address...",
+    "button": "Search"
+  },
+  "common": {
+    "all": "All",
+    "buy": "Buy",
+    "rent": "Rent",
+    "filters": "Filters",
+    "any": "Any",
+    "apply": "Apply",
+    "clear": "Clear"
+  },
+  "propertyType": {
+    "house": "House",
+    "apartment": "Apartment",
+    "villa": "Villa",
+    "penthouse": "Penthouse"
+  },
+  "property": {
+    "beds": "Beds",
+    "baths": "Baths",
+    "area": "m²",
+    "sale": "FOR SALE",
+    "forRent": "FOR RENT"
+  },
+  "filtersModal": {
+    "title": "Filters",
+    "location": "Location",
+    "anyLocation": "Any location",
+    "priceRange": "Price Range",
+    "propertyType": "Property Type",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "amenities": "Amenities"
+  },
+  "amenities": {
+    "pool": "Pool",
+    "gym": "Gym",
+    "smart-home": "Smart Home",
+    "security": "Security",
+    "parking": "Parking",
+    "balcony": "Balcony",
+    "garden": "Garden"
+  }
+}

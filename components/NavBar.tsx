@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useTranslation } from "./TranslationsProvider";
 
 export default function NavBar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { locale, t } = useTranslation();
 
   return (
     <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10">
@@ -23,25 +26,25 @@ export default function NavBar() {
           {/* Desktop Links */}
           <div className="hidden md:flex items-center space-x-8">
             <a className="text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1" href="#">
-              Buy
+              {t('nav.buy')}
             </a>
             <a
               className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all"
               href="#"
             >
-              Rent
+              {t('nav.rent')}
             </a>
             <a
               className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all"
               href="#"
             >
-              Sell
+              {t('nav.sell')}
             </a>
             <a
               className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all"
               href="#"
             >
-              Saved Homes
+              {t('nav.saved')}
             </a>
           </div>
 
@@ -54,6 +57,7 @@ export default function NavBar() {
               <span className="material-icons">notifications_none</span>
               <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light"></span>
             </button>
+            <LanguageSwitcher currentLocale={locale} />
             <button className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2">
               <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,16 +86,16 @@ export default function NavBar() {
       >
         <div className="px-4 space-y-1">
           <a className="block px-3 py-2 rounded-md text-base font-medium text-mosque bg-mosque/10" href="#">
-            Buy
+            {t('nav.buy')}
           </a>
           <a className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark hover:bg-black/5" href="#">
-            Rent
+            {t('nav.rent')}
           </a>
           <a className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark hover:bg-black/5" href="#">
-            Sell
+            {t('nav.sell')}
           </a>
           <a className="block px-3 py-2 rounded-md text-base font-medium text-nordic-dark hover:bg-black/5" href="#">
-            Saved Homes
+            {t('nav.saved')}
           </a>
         </div>
       </div>

@@ -6,6 +6,8 @@ import SearchBar from "@/components/SearchBar";
 import { getFeaturedProperties, getMarketProperties, type MarketFilters } from "@/lib/properties";
 import Link from "next/link";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { getDictionary, Locale, defaultLocale, locales } from "@/lib/i18n";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -19,6 +21,11 @@ function getPositiveInt(val: string | string[] | undefined): number | undefined 
 }
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
+  const cookieStore = await cookies();
+  const localeCookie = cookieStore.get("luxe_locale")?.value;
+  const locale = (locales.includes(localeCookie as Locale) ? localeCookie : defaultLocale) as Locale;
+  const t = await getDictionary(locale);
+
   const params = await searchParams;
 
   // Pagination
@@ -72,9 +79,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     !!filters.query;
 
   const filterButtons: { label: string; value?: string }[] = [
-    { label: "All" },
-    { label: "Buy", value: "sale" },
-    { label: "Rent", value: "rent" },
+    { label: t.common.all },
+    { label: t.common.buy, value: "sale" },
+    { label: t.common.rent, value: "rent" },
   ];
 
   return (
@@ -87,8 +94,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         <section className="py-12 md:py-16">
           <div className="max-w-3xl mx-auto text-center space-y-8">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-light text-nordic-dark leading-tight">
-              Find your <span className="relative inline-block">
-                <span className="relative z-10 font-medium">sanctuary</span>
+              {t.home.findYour} <span className="relative inline-block">
+                <span className="relative z-10 font-medium">{t.home.sanctuary}</span>
                 <span className="absolute bottom-2 left-0 w-full h-3 bg-mosque/20 -rotate-1 z-0"></span>
               </span>.
             </h1>
@@ -114,16 +121,16 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           <section className="mb-16">
             <div className="flex items-end justify-between mb-8">
               <div>
-                <h2 className="text-2xl font-light text-nordic-dark">Featured Collections</h2>
-                <p className="text-nordic-muted mt-1 text-sm">Curated properties for the discerning eye.</p>
+                <h2 className="text-2xl font-light text-nordic-dark">{t.home.featuredCollections}</h2>
+                <p className="text-nordic-muted mt-1 text-sm">{t.home.featuredSubtitle}</p>
               </div>
               <a className="hidden sm:flex items-center gap-1 text-sm font-medium text-mosque hover:opacity-70 transition-opacity" href="#">
-                View all <span className="material-icons text-sm">arrow_forward</span>
+                {t.home.viewAll} <span className="material-icons text-sm">arrow_forward</span>
               </a>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {featured.map(property => (
-                <FeaturedCard key={property.id} property={property} />
+              {featured.map((p) => (
+                <FeaturedCard key={p.id} property={p} dict={t} />
               ))}
             </div>
           </section>
@@ -133,10 +140,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         <section>
           <div className="flex items-end justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-light text-nordic-dark">New in Market</h2>
+              <h2 className="text-2xl font-light text-nordic-dark">{t.home.newInMarket}</h2>
               <p className="text-nordic-muted mt-1 text-sm">
-                Fresh opportunities added this week.{" "}
-                <span className="text-mosque font-medium">{market.count} properties</span>
+                {t.home.newSubtitle} {" "}
+                <span className="text-mosque font-medium">{market.count} {t.home.propertiesCount}</span>
               </p>
             </div>
 
@@ -164,8 +171,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
           {market.data.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {market.data.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+              {market.data.map((p) => (
+                <PropertyCard key={p.id} property={p} dict={t} />
               ))}
             </div>
           ) : (

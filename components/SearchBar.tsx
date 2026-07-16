@@ -3,14 +3,7 @@
 import { useState, useEffect, useTransition, Suspense } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import FiltersModal from "./FiltersModal";
-
-const PROPERTY_TYPES = [
-  { label: "All", value: "" },
-  { label: "House", value: "house" },
-  { label: "Apartment", value: "apartment" },
-  { label: "Villa", value: "villa" },
-  { label: "Penthouse", value: "penthouse" },
-];
+import { useTranslation } from "./TranslationsProvider";
 
 interface SearchBarProps {
   resultCount?: number;
@@ -22,6 +15,15 @@ export default function SearchBar({ resultCount = 0, hasActiveFilters = false }:
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
+  const { t } = useTranslation();
+
+  const PROPERTY_TYPES = [
+    { label: t("common.all"), value: "" },
+    { label: t("propertyType.house"), value: "house" },
+    { label: t("propertyType.apartment"), value: "apartment" },
+    { label: t("propertyType.villa"), value: "villa" },
+    { label: t("propertyType.penthouse"), value: "penthouse" },
+  ];
 
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -70,7 +72,7 @@ export default function SearchBar({ resultCount = 0, hasActiveFilters = false }:
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="block w-full pl-12 pr-36 py-4 rounded-xl border-none bg-white text-nordic-dark shadow-soft placeholder-nordic-muted/60 focus:ring-2 focus:ring-mosque focus:bg-white transition-all text-lg outline-none"
-          placeholder="Search by city, neighborhood, or address..."
+          placeholder={t("search.placeholder")}
           type="text"
           autoComplete="off"
         />
@@ -79,7 +81,7 @@ export default function SearchBar({ resultCount = 0, hasActiveFilters = false }:
           type="submit"
           className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20"
         >
-          Search
+          {t("search.button")}
         </button>
       </form>
 
@@ -117,7 +119,7 @@ export default function SearchBar({ resultCount = 0, hasActiveFilters = false }:
           aria-label="Open property filters"
         >
           <span className="material-icons text-base">tune</span>
-          Filters
+          {t("common.filters")}
           {hasActiveFilters && (
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full border-2 border-mosque" />
           )}

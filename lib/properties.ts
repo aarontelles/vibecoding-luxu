@@ -41,8 +41,8 @@ function mapProperty(row: DbProperty): Property {
     propertyType: row.property_type,
     slug: row.slug || row.id,
     images: row.images && row.images.length > 0 ? row.images : [row.image_url],
-    lat: row.lat || 37.4419, // Default to Palo Alto
-    lng: row.lng || -122.1430,
+    lat: row.lat || 37.4419,
+    lng: row.lng || -122.143,
   };
 }
 
@@ -68,9 +68,19 @@ export type PaginatedProperties = {
   currentPage: number;
 };
 
+export type MarketFilters = {
+  listingType?: "sale" | "rent";
+  propertyType?: "house" | "apartment" | "villa" | "penthouse";
+  minPrice?: number;
+  maxPrice?: number;
+  minBeds?: number;
+  minBaths?: number;
+  query?: string;
+};
+
 export async function getMarketProperties(
   page: number = 1,
-  listingType?: "sale" | "rent"
+  filters: MarketFilters = {}
 ): Promise<PaginatedProperties> {
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
@@ -81,8 +91,35 @@ export async function getMarketProperties(
     .eq("is_featured", false)
     .order("created_at", { ascending: true });
 
-  if (listingType) {
-    query = query.eq("listing_type", listingType);
+  if (filters.listingType) {
+    query = query.eq("listing_type", filters.listingType);
+  }
+
+  if (filters.propertyType) {
+    query = query.eq("property_type", filters.propertyType);
+  }
+
+  if (filters.minPrice != null && filters.minPrice > 0) {
+    query = query.gte("price", filters.minPrice);
+  }
+
+  if (filters.maxPrice != null && filters.maxPrice > 0) {
+    query = query.lte("price", filters.maxPrice);
+  }
+
+  if (filters.minBeds != null && filters.minBeds > 0) {
+    query = query.gte("beds", filters.minBeds);
+  }
+
+  if (filters.minBaths != null && filters.minBaths > 0) {
+    query = query.gte("baths", filters.minBaths);
+  }
+
+  if (filters.query && filters.query.trim().length > 0) {
+    // Case-insensitive search across title and location
+    query = query.or(
+      `title.ilike.%${filters.query.trim()}%,location.ilike.%${filters.query.trim()}%`
+    );
   }
 
   const { data, error, count } = await query.range(from, to);

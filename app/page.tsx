@@ -2,25 +2,68 @@ import NavBar from "@/components/NavBar";
 import FeaturedCard from "@/components/FeaturedCard";
 import PropertyCard from "@/components/PropertyCard";
 import Pagination from "@/components/Pagination";
-import { getFeaturedProperties, getMarketProperties } from "@/lib/properties";
+import SearchBar from "@/components/SearchBar";
+import { getFeaturedProperties, getMarketProperties, type MarketFilters } from "@/lib/properties";
 import Link from "next/link";
+import { Suspense } from "react";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+function getString(val: string | string[] | undefined): string | undefined {
+  return typeof val === "string" ? val : undefined;
+}
+
+function getPositiveInt(val: string | string[] | undefined): number | undefined {
+  const n = parseInt(typeof val === "string" ? val : "", 10);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
 
+  // Pagination
   const pageParam = typeof params.page === "string" ? parseInt(params.page, 10) : 1;
   const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
 
-  const filterParam = typeof params.filter === "string" ? params.filter : undefined;
-  const listingType =
-    filterParam === "sale" || filterParam === "rent" ? filterParam : undefined;
+  // Parse all filters from URL
+  const rawListing = getString(params.filter);
+  const rawPropertyType = getString(params.propertyType);
+  const rawMinPrice = getPositiveInt(params.minPrice);
+  const rawMaxPrice = getPositiveInt(params.maxPrice);
+  const rawBeds = getPositiveInt(params.beds);
+  const rawBaths = getPositiveInt(params.baths);
+  const rawQuery = getString(params.q);
+
+  const filters: MarketFilters = {
+    listingType:
+      rawListing === "sale" || rawListing === "rent" ? rawListing : undefined,
+    propertyType:
+      rawPropertyType === "house" ||
+      rawPropertyType === "apartment" ||
+      rawPropertyType === "villa" ||
+      rawPropertyType === "penthouse"
+        ? rawPropertyType
+        : undefined,
+    minPrice: rawMinPrice,
+    maxPrice: rawMaxPrice,
+    minBeds: rawBeds,
+    minBaths: rawBaths,
+    query: rawQuery,
+  };
 
   const [featured, market] = await Promise.all([
     getFeaturedProperties(),
-    getMarketProperties(page, listingType),
+    getMarketProperties(page, filters),
   ]);
+
+  const listingType = filters.listingType;
+
+  const hasActiveFilters =
+    !!filters.propertyType ||
+    !!filters.minPrice ||
+    !!filters.maxPrice ||
+    !!filters.minBeds ||
+    !!filters.minBaths;
 
   const filterButtons: { label: string; value?: string }[] = [
     { label: "All" },
@@ -44,41 +87,19 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               </span>.
             </h1>
 
-            <div className="relative group max-w-2xl mx-auto">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <span className="material-icons text-nordic-muted text-2xl group-focus-within:text-mosque transition-colors">search</span>
+            {/*
+              SearchBar is a Client Component.
+              Suspense is required here because it uses useSearchParams().
+              We pass resultCount + hasActiveFilters as server-computed props.
+            */}
+            <Suspense fallback={
+              <div className="space-y-4">
+                <div className="h-14 bg-white rounded-xl shadow-soft animate-pulse max-w-2xl mx-auto" />
+                <div className="h-10 bg-white/50 rounded-full animate-pulse w-72 mx-auto" />
               </div>
-              <input
-                className="block w-full pl-12 pr-4 py-4 rounded-xl border-none bg-white text-nordic-dark shadow-soft placeholder-nordic-muted/60 focus:ring-2 focus:ring-mosque focus:bg-white transition-all text-lg"
-                placeholder="Search by city, neighborhood, or address..."
-                type="text"
-              />
-              <button className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20">
-                Search
-              </button>
-            </div>
-
-            <div className="flex items-center justify-center gap-3 overflow-x-auto hide-scroll py-2 px-4 -mx-4">
-              <button className="whitespace-nowrap px-5 py-2 rounded-full bg-nordic-dark text-white text-sm font-medium shadow-lg shadow-nordic-dark/10 transition-transform hover:-translate-y-0.5">
-                All
-              </button>
-              <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 text-sm font-medium transition-all hover:bg-mosque/5">
-                House
-              </button>
-              <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 text-sm font-medium transition-all hover:bg-mosque/5">
-                Apartment
-              </button>
-              <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 text-sm font-medium transition-all hover:bg-mosque/5">
-                Villa
-              </button>
-              <button className="whitespace-nowrap px-5 py-2 rounded-full bg-white border border-nordic-dark/5 text-nordic-muted hover:text-nordic-dark hover:border-mosque/50 text-sm font-medium transition-all hover:bg-mosque/5">
-                Penthouse
-              </button>
-              <div className="w-px h-6 bg-nordic-dark/10 mx-2"></div>
-              <button className="whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full text-nordic-dark font-medium text-sm hover:bg-black/5 transition-colors">
-                <span className="material-icons text-base">tune</span> Filters
-              </button>
-            </div>
+            }>
+              <SearchBar resultCount={market.count} hasActiveFilters={hasActiveFilters} />
+            </Suspense>
           </div>
         </section>
 
@@ -113,7 +134,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               </p>
             </div>
 
-            {/* Server-rendered filter tabs */}
+            {/* Buy / Rent / All tabs */}
             <div className="hidden md:flex bg-white p-1 rounded-lg">
               {filterButtons.map(({ label, value }) => {
                 const isActive = value === listingType || (!value && !listingType);
@@ -151,7 +172,6 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             </div>
           )}
 
-          {/* Server-side Pagination */}
           <Pagination
             currentPage={market.currentPage}
             totalPages={market.totalPages}

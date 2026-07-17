@@ -11,8 +11,17 @@ export type AdminUser = {
   lastSignIn: string | null;
 };
 
+export function isServiceKeyConfigured(): boolean {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return !!key && key !== "your-service-role-key-here" && key.trim() !== "";
+}
+
 /** Obtiene todos los usuarios autenticados junto con sus roles */
 export async function getAdminUsers(): Promise<AdminUser[]> {
+  if (!isServiceKeyConfigured()) {
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not configured. Skipping auth users fetch.");
+    return [];
+  }
   const service = createServiceClient();
 
   // 1. Traer todos los usuarios de Supabase Auth

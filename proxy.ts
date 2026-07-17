@@ -40,24 +40,6 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // DEBUG — eliminar después de resolver el problema
-  if (pathname.startsWith("/admin")) {
-    const allCookies = request.cookies.getAll().map((c) => c.name);
-    console.log("[proxy] pathname:", pathname);
-    console.log("[proxy] cookies presentes:", allCookies);
-    console.log("[proxy] getUser error:", userError?.message ?? "ninguno");
-    console.log("[proxy] user id:", user?.id ?? "null");
-    console.log("[proxy] app_metadata:", JSON.stringify(user?.app_metadata));
-
-    if (user) {
-      const { data: roleData, error: roleError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
-      console.log("[proxy] user_roles query → role:", roleData?.role ?? "null", "error:", roleError?.message ?? "ninguno");
-    }
-  }
 
   if (pathname.startsWith("/admin")) {
     // Sin sesión → redirigir a /login

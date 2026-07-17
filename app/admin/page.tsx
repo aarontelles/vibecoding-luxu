@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { getAdminUsers } from "@/lib/admin";
+import { getAdminUsers, isServiceKeyConfigured } from "@/lib/admin";
 import PropertiesTable from "@/components/admin/PropertiesTable";
 import UsersTable from "@/components/admin/UsersTable";
 import AdminTabs from "@/components/admin/AdminTabs";
@@ -103,7 +103,29 @@ export default async function AdminPage() {
           propertiesCount={properties.length}
           usersCount={users.length}
           propertiesTab={<PropertiesTable properties={properties} />}
-          usersTab={<UsersTable users={users} />}
+          usersTab={
+            isServiceKeyConfigured() ? (
+              <UsersTable users={users} />
+            ) : (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-amber-800">
+                <div className="flex gap-3">
+                  <span className="material-icons text-amber-600">warning</span>
+                  <div>
+                    <h3 className="font-semibold text-sm">Configuración de Service Role Key Requerida</h3>
+                    <p className="text-xs mt-1 text-amber-700 leading-relaxed">
+                      Para ver y gestionar los usuarios y sus roles, necesitas configurar la clave secreta de administración de tu base de datos.
+                    </p>
+                    <div className="mt-4 text-xs font-mono bg-white/60 p-3 rounded-lg border border-amber-200/50">
+                      1. Ve al Dashboard de Supabase &rarr; Project Settings &rarr; API<br/>
+                      2. Copia la clave secreta &quot;service_role&quot; (no la anon key)<br/>
+                      3. Pégala en tu archivo .env.local:<br/>
+                      <span className="font-bold text-nordic-dark mt-1 block">SUPABASE_SERVICE_ROLE_KEY=tu_clave_secreta_aquí</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          }
         />
       </div>
     </>

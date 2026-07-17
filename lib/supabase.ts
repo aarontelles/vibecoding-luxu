@@ -5,6 +5,23 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+/** Only use on the server — requires SUPABASE_SERVICE_ROLE_KEY */
+export function createServiceClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  return createClient(url, serviceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+export type DbUserRole = {
+  id: string;
+  user_id: string;
+  role: "user" | "admin";
+  created_at: string;
+  updated_at: string;
+};
+
 export type DbProperty = {
   id: string;
   title: string;

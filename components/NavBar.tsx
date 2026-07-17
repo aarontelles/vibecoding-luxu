@@ -1,17 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useTranslation } from "./TranslationsProvider";
-import { supabase } from "@/lib/supabase";
-import type { User } from "@supabase/supabase-js";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import type { User, SupabaseClient } from "@supabase/supabase-js";
 
 export default function NavBar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const { locale, t } = useTranslation();
+  // Mantener una sola instancia del cliente por ciclo de vida del componente
+  const supabaseRef = useRef<SupabaseClient | null>(null);
+  if (!supabaseRef.current) supabaseRef.current = createSupabaseBrowserClient();
+  const supabase = supabaseRef.current;
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -25,7 +29,10 @@ export default function NavBar() {
     });
 
     return () => subscription.unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const isAdmin = (user?.app_metadata as { role?: string } | undefined)?.role === "admin";
 
   return (
     <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10">
@@ -94,7 +101,18 @@ export default function NavBar() {
                     </div>
                   </button>
                   {isProfileMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#152e2a] rounded-xl shadow-soft border border-gray-100 dark:border-mosque/20 py-2 z-50">
+                    <div className="absolute right-0 mt-2 w-52 bg-white dark:bg-[#152e2a] rounded-xl shadow-soft border border-gray-100 dark:border-mosque/20 py-2 z-50">
+                      {isAdmin && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setIsProfileMenuOpen(false)}
+                          className="flex items-center gap-2 w-full px-4 py-2 text-sm font-medium text-mosque hover:bg-mosque/5 transition-colors"
+                        >
+                          <span className="material-icons text-base">admin_panel_settings</span>
+                          Panel Admin
+                        </Link>
+                      )}
+                      {isAdmin && <div className="my-1 border-t border-gray-100" />}
                       <button
                         onClick={async () => {
                           setIsProfileMenuOpen(false);

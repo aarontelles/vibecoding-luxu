@@ -1,18 +1,22 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const supabaseRef = useRef<SupabaseClient | null>(null);
+  if (!supabaseRef.current) supabaseRef.current = createSupabaseBrowserClient();
+  const supabase = supabaseRef.current;
 
   const handleLogin = async (provider: "google" | "github") => {
     setIsLoading(provider);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${typeof window !== "undefined" ? window.location.origin : ""}/`,
+        redirectTo: `${typeof window !== "undefined" ? window.location.origin : ""}/auth/callback`,
       },
     });
 

@@ -9,6 +9,7 @@ import type { User } from "@supabase/supabase-js";
 
 export default function NavBar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const { locale, t } = useTranslation();
 
@@ -75,28 +76,43 @@ export default function NavBar() {
               <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light"></span>
             </button>
             <LanguageSwitcher currentLocale={locale} />
-            <div className="pl-2 border-l border-nordic-dark/10 ml-2">
+            <div className="pl-2 border-l border-nordic-dark/10 ml-2 relative">
               {user ? (
-                <button
-                  className="flex items-center gap-2"
-                  onClick={async () => await supabase.auth.signOut()}
-                  title="Sign out"
-                >
-                  <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                      src={user.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.email || 'User')}`}
-                    />
-                  </div>
-                </button>
+                <div className="relative">
+                  <button
+                    className="flex items-center gap-2"
+                    onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                    title="Profile Menu"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                        src={user.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.email || 'User')}`}
+                      />
+                    </div>
+                  </button>
+                  {isProfileMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#152e2a] rounded-xl shadow-soft border border-gray-100 dark:border-mosque/20 py-2 z-50">
+                      <button
+                        onClick={async () => {
+                          setIsProfileMenuOpen(false);
+                          await supabase.auth.signOut();
+                        }}
+                        className="w-full text-left px-4 py-2 text-sm font-medium text-nordic-dark dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-mosque/10 transition-colors"
+                      >
+                        {t('nav.signOut')}
+                      </button>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <Link
                   href="/login"
-                  className="text-sm font-medium text-white bg-mosque hover:bg-[#004d40] px-4 py-2 rounded-lg transition-colors shadow-soft hover:shadow-soft-hover"
+                  className="text-sm font-medium text-white bg-mosque hover:bg-[#004d40] px-4 py-2 rounded-lg transition-colors shadow-soft hover:shadow-soft-hover whitespace-nowrap"
                 >
-                  Sign In
+                  {t('nav.signIn')}
                 </Link>
               )}
             </div>

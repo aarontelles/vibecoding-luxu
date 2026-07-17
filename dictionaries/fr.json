@@ -15,7 +15,9 @@
     "buy": "Acheter",
     "rent": "Louer",
     "sell": "Vendre",
-    "saved": "Favoris"
+    "saved": "Favoris",
+    "signIn": "Se Connecter",
+    "signOut": "Déconnexion"
   },
   "search": {
     "placeholder": "Rechercher par ville, quartier ou adresse...",

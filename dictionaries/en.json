@@ -15,7 +15,9 @@
     "buy": "Buy",
     "rent": "Rent",
     "sell": "Sell",
-    "saved": "Saved Homes"
+    "saved": "Saved Homes",
+    "signIn": "Sign In",
+    "signOut": "Sign Out"
   },
   "search": {
     "placeholder": "Search by city, neighborhood, or address...",

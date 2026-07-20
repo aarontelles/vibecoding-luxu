@@ -21,9 +21,13 @@ export type Property = {
   images: string[];
   lat: number;
   lng: number;
+  description?: string;
+  yearBuilt?: number;
+  parking?: number;
+  amenities?: string[];
 };
 
-function mapProperty(row: DbProperty): Property {
+export function mapProperty(row: DbProperty): Property {
   return {
     id: row.id,
     title: row.title,
@@ -40,9 +44,13 @@ function mapProperty(row: DbProperty): Property {
     listingType: row.listing_type,
     propertyType: row.property_type,
     slug: row.slug || row.id,
-    images: row.images && row.images.length > 0 ? row.images : [row.image_url],
+    images: row.images && row.images.length > 0 ? row.images : row.image_url ? [row.image_url] : [],
     lat: row.lat || 37.4419,
     lng: row.lng || -122.143,
+    description: row.description || "",
+    yearBuilt: row.year_built || undefined,
+    parking: row.parking != null ? Number(row.parking) : 0,
+    amenities: row.amenities || [],
   };
 }
 

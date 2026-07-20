@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "mwofmvsdgunyuflpleng.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
 };

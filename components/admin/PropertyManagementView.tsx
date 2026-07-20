@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import type { Property } from "@/lib/properties";
+import PropertyFormModal from "./PropertyFormModal";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -10,9 +13,12 @@ export default function PropertyManagementView({
 }: {
   properties: Property[];
 }) {
+  const router = useRouter();
   const [filterText, setFilterText] = useState("");
   const [showFilterBar, setShowFilterBar] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
 
   // Demo fallback items matching property_management_dashboard/code.html exactly
   const demoFallbackItems = [
@@ -121,8 +127,46 @@ export default function PropertyManagementView({
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedItems = filteredItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
+  const handleOpenAddModal = () => {
+    setEditingProperty(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (propertyId: string) => {
+    const found = properties.find((p) => p.id === propertyId);
+    if (found) {
+      setEditingProperty(found);
+      setIsModalOpen(true);
+    }
+  };
+
+  const handleDeleteProperty = async (propertyId: string, title: string) => {
+    if (confirm(`Are you sure you want to delete "${title}"?`)) {
+      try {
+        const { error } = await supabase.from("properties").delete().eq("id", propertyId);
+        if (error) {
+          alert(`Error deleting property: ${error.message}`);
+        } else {
+          router.refresh();
+        }
+      } catch (err: unknown) {
+        console.error("Delete error:", err);
+      }
+    }
+  };
+
   return (
     <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Property Form Modal */}
+      <PropertyFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        propertyToEdit={editingProperty}
+        onSaved={() => {
+          router.refresh();
+        }}
+      />
+
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
@@ -140,7 +184,10 @@ export default function PropertyManagementView({
           >
             <span className="material-icons text-base">filter_list</span> Filter
           </button>
-          <button className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md shadow-primary/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2 cursor-pointer">
+          <button
+            onClick={handleOpenAddModal}
+            className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md shadow-primary/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2 cursor-pointer"
+          >
             <span className="material-icons text-base">add</span> Add New Property
           </button>
         </div>
@@ -237,7 +284,10 @@ export default function PropertyManagementView({
                 />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-nordic dark:text-white group-hover:text-primary transition-colors cursor-pointer">
+                <h3
+                  onClick={() => handleOpenEditModal(item.id)}
+                  className="text-lg font-bold text-nordic dark:text-white group-hover:text-primary transition-colors cursor-pointer"
+                >
                   {item.title}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -278,12 +328,14 @@ export default function PropertyManagementView({
             {/* Actions */}
             <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
               <button
+                onClick={() => handleOpenEditModal(item.id)}
                 className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all cursor-pointer"
                 title="Edit Property"
               >
                 <span className="material-icons text-xl">edit</span>
               </button>
               <button
+                onClick={() => handleDeleteProperty(item.id, item.title)}
                 className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all cursor-pointer"
                 title="Delete Property"
               >
@@ -324,3 +376,4 @@ export default function PropertyManagementView({
     </main>
   );
 }
+

@@ -42,4 +42,8 @@ export type DbProperty = {
   images: string[] | null;
   lat: number | null;
   lng: number | null;
+  description?: string | null;
+  year_built?: number | null;
+  parking?: number | null;
+  amenities?: string[] | null;
 };

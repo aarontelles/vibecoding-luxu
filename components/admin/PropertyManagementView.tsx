@@ -152,6 +152,7 @@ export default function PropertyManagementView({
 
   const activeCount = displayItems.filter((i) => i.status === "Active").length;
   const pendingCount = displayItems.filter((i) => i.status === "Pending").length;
+  const inactiveCount = displayItems.filter((i) => i.status === "Inactiva").length;
 
   const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE) || 1;
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -255,7 +256,7 @@ export default function PropertyManagementView({
       )}
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {/* Total Listings */}
         <div className="bg-white dark:bg-[#152e2a] p-5 rounded-xl border border-primary/10 shadow-sm flex items-center justify-between">
           <div>
@@ -298,6 +299,21 @@ export default function PropertyManagementView({
           </div>
           <div className="h-10 w-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
             <span className="material-icons">pending</span>
+          </div>
+        </div>
+
+        {/* Inactive Properties */}
+        <div className="bg-white dark:bg-[#152e2a] p-5 rounded-xl border border-primary/10 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Inactive Properties
+            </p>
+            <p className="text-2xl font-bold text-nordic dark:text-white mt-1">
+              {inactiveCount}
+            </p>
+          </div>
+          <div className="h-10 w-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400">
+            <span className="material-icons">visibility_off</span>
           </div>
         </div>
       </div>

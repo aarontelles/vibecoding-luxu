@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import type { Property } from "@/lib/properties";
 import PropertyFormModal from "./PropertyFormModal";
+import { ToastContainer, type ToastData } from "./Toast";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
@@ -19,6 +20,16 @@ export default function PropertyManagementView({
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [toasts, setToasts] = useState<ToastData[]>([]);
+
+  const addToast = useCallback((type: "success" | "error", message: string) => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, type, message }]);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   // Demo fallback items matching property_management_dashboard/code.html exactly
   const demoFallbackItems = [
@@ -141,29 +152,35 @@ export default function PropertyManagementView({
   };
 
   const handleDeleteProperty = async (propertyId: string, title: string) => {
-    if (confirm(`Are you sure you want to delete "${title}"?`)) {
+    if (confirm(`¿Seguro que deseas eliminar "${title}"?`)) {
       try {
         const { error } = await supabase.from("properties").delete().eq("id", propertyId);
         if (error) {
-          alert(`Error deleting property: ${error.message}`);
+          addToast("error", `No se pudo eliminar "${title}": ${error.message}`);
         } else {
+          addToast("success", `"${title}" fue eliminada correctamente.`);
           router.refresh();
         }
       } catch (err: unknown) {
         console.error("Delete error:", err);
+        addToast("error", `Error inesperado al eliminar "${title}".`);
       }
     }
   };
 
   return (
     <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
       {/* Property Form Modal */}
       <PropertyFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         propertyToEdit={editingProperty}
-        onSaved={() => {
-          router.refresh();
+        onSaved={(result) => {
+          addToast(result.type, result.message);
+          if (result.type === "success") router.refresh();
         }}
       />
 

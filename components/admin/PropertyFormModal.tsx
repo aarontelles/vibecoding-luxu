@@ -1,15 +1,26 @@
 "use client";
 
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import type { Property } from "@/lib/properties";
 import { useRouter } from "next/navigation";
+
+// Dynamic import so Leaflet (browser-only) never runs on the server
+const PropertyMap = dynamic(() => import("@/components/PropertyMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full bg-hint-green/10 animate-pulse rounded-lg flex items-center justify-center">
+      <span className="material-icons text-mosque/40 text-3xl">map</span>
+    </div>
+  ),
+});
 
 interface PropertyFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   propertyToEdit?: Property | null;
-  onSaved?: () => void;
+  onSaved?: (result: { type: "success" | "error"; message: string }) => void;
 }
 
 const COMMON_AMENITIES = [
@@ -284,7 +295,13 @@ export default function PropertyFormModal({
       }
 
       router.refresh();
-      if (onSaved) onSaved();
+      if (onSaved)
+        onSaved({
+          type: "success",
+          message: isEditMode
+            ? `"${title.trim()}" fue actualizada correctamente.`
+            : `"${title.trim()}" fue creada y publicada correctamente.`,
+        });
       onClose();
     } catch (err: unknown) {
       // Supabase errors are plain objects with a `message` field, not Error instances
@@ -294,8 +311,9 @@ export default function PropertyFormModal({
           ? err.message
           : typeof err === "object" && err !== null && "message" in err
           ? String((err as Record<string, unknown>).message)
-          : "Failed to save property. Please try again.";
+          : "No se pudo guardar la propiedad. Por favor intenta de nuevo.";
       setFormError(msg);
+      if (onSaved) onSaved({ type: "error", message: msg });
     } finally {
       setIsSubmitting(false);
     }
@@ -745,22 +763,22 @@ export default function PropertyFormModal({
                   </div>
 
 
-                  <div className="relative h-36 w-full rounded-lg overflow-hidden bg-gray-100 border border-gray-200 group">
-                    {/* Map Graphic Preview */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      alt="Map view of location"
-                      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500"
-                      src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=400"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span className="bg-white/90 text-nordic px-3 py-1.5 rounded shadow-sm backdrop-blur-sm text-xs font-bold font-sf-pro flex items-center gap-1">
-                        <span className="material-icons text-sm text-mosque">
-                          map
-                        </span>{" "}
-                        Map Preview
-                      </span>
-                    </div>
+                  {/* Live Leaflet map — shown only when valid lat + lng are set */}
+                  <div className="relative h-48 w-full rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                    {typeof lat === "number" && typeof lng === "number" ? (
+                      <PropertyMap
+                        lat={lat}
+                        lng={lng}
+                        title={title || "Ubicación de la propiedad"}
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-hint-green/10 flex flex-col items-center justify-center gap-2 text-gray-400">
+                        <span className="material-icons text-3xl text-mosque/40">pin_drop</span>
+                        <p className="text-xs font-sf-pro text-center px-4">
+                          Ingresa latitud y longitud para previsualizar la ubicación en el mapa
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

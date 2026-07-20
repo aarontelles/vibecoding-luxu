@@ -14,7 +14,7 @@ export default function PropertyManagementView({
   const [showFilterBar, setShowFilterBar] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Demo fallback items in case properties array is completely empty
+  // Demo fallback items matching property_management_dashboard/code.html exactly
   const demoFallbackItems = [
     {
       id: "prop-1",

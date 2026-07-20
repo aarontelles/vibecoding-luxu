@@ -3,6 +3,8 @@ import PropertyManagementView from "@/components/admin/PropertyManagementView";
 import type { DbProperty } from "@/lib/supabase";
 import type { Property } from "@/lib/properties";
 
+export const dynamic = "force-dynamic";
+
 function mapProperty(row: DbProperty): Property {
   return {
     id: row.id,

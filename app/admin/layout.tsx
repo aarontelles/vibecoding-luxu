@@ -23,14 +23,10 @@ export default async function AdminLayout({
   // Estrategia 1: rol en JWT
   let role = (user.app_metadata as { role?: string } | undefined)?.role;
 
-  // Estrategia 2: fallback a tabla user_roles
+  // Estrategia 2: fallback RPC get_user_role
   if (!role) {
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .single();
-    role = data?.role ?? undefined;
+    const { data } = await supabase.rpc("get_user_role", { user_uuid: user.id });
+    role = data ?? undefined;
   }
 
   if (role !== "admin") redirect("/");

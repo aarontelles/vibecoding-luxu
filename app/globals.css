@@ -20,6 +20,45 @@
   --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
 }
 
+:root {
+  --color-primary: #006655;
+  --color-primary-dark: #004d40;
+  --color-background-light: #EEF6F6;
+  --color-background-dark: #0f2320;
+  --color-nordic: #19322F;
+  --color-active-green: #D9ECC8;
+  --color-hint-green: #D9ECC8;
+}
+
+/* Explicit color utilities to enforce exact design resource palette */
+.bg-primary {
+  background-color: #006655 !important;
+}
+.text-primary {
+  color: #006655 !important;
+}
+.border-primary {
+  border-color: #006655 !important;
+}
+.hover\:bg-primary-dark:hover {
+  background-color: #004d40 !important;
+}
+.hover\:text-primary:hover {
+  color: #006655 !important;
+}
+.text-nordic {
+  color: #19322F !important;
+}
+.bg-background-light {
+  background-color: #EEF6F6 !important;
+}
+.bg-hint-green, .bg-active-green {
+  background-color: #D9ECC8 !important;
+}
+.text-hint-green, .text-active-green {
+  color: #006655 !important;
+}
+
 body {
   font-family: var(--font-display);
 }

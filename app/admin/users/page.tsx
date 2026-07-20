@@ -1,6 +1,8 @@
 import { getAdminUsers } from "@/lib/admin";
 import UserDirectoryView from "@/components/admin/UserDirectoryView";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "User Directory — LuxeEstate Admin",
   description: "Manage user access and roles for properties",

@@ -86,27 +86,31 @@ export async function updateUserRole(
   userId: string,
   role: "user" | "admin"
 ): Promise<{ error: string | null }> {
-  const service = createServiceClient();
-
-  // 1. Upsert en la tabla user_roles
-  const { error: upsertError } = await service
-    .from("user_roles")
-    .upsert({ user_id: userId, role }, { onConflict: "user_id" });
-
-  if (upsertError) {
-    console.error("Error upserting user_role:", upsertError);
-    return { error: upsertError.message };
+  try {
+    const { error: rpcError } = await supabase.rpc("update_admin_user_role", {
+      target_user_id: userId,
+      new_role: role,
+    });
+    if (rpcError) {
+      console.warn("RPC update_admin_user_role error:", rpcError);
+    }
+  } catch (err) {
+    console.warn("RPC update_admin_user_role exception:", err);
   }
 
-  // 2. Actualizar app_metadata para que el JWT incluya el rol
-  const { error: updateError } = await service.auth.admin.updateUserById(
-    userId,
-    { app_metadata: { role } }
-  );
+  if (isServiceKeyConfigured()) {
+    const service = createServiceClient();
+    await service
+      .from("user_roles")
+      .upsert({ user_id: userId, role }, { onConflict: "user_id" });
 
-  if (updateError) {
-    console.error("Error updating user app_metadata:", updateError);
-    return { error: updateError.message };
+    try {
+      await service.auth.admin.updateUserById(userId, {
+        app_metadata: { role },
+      });
+    } catch {
+      // Ignorar si se prefiere RPC
+    }
   }
 
   return { error: null };

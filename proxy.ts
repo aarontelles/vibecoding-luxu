@@ -52,14 +52,10 @@ export async function proxy(request: NextRequest) {
     // Estrategia 1: leer rol desde app_metadata del JWT (hook activo)
     let role = (user.app_metadata as { role?: string } | undefined)?.role;
 
-    // Estrategia 2: si no hay rol en el JWT, consultar user_roles directamente
+    // Estrategia 2: si no hay rol en el JWT, consultar get_user_role RPC
     if (!role) {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
-      role = data?.role ?? undefined;
+      const { data } = await supabase.rpc("get_user_role", { user_uuid: user.id });
+      role = data ?? undefined;
     }
 
     if (role !== "admin") {

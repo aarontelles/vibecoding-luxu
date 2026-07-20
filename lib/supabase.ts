@@ -35,6 +35,7 @@ export type DbProperty = {
   tag_color: "nordic-dark" | "mosque" | "white" | null;
   image_url: string;
   is_featured: boolean;
+  is_active: boolean;
   listing_type: "sale" | "rent" | null;
   property_type: "house" | "apartment" | "villa" | "penthouse" | null;
   created_at: string;

@@ -15,6 +15,7 @@ export type Property = {
   tagColor: "nordic-dark" | "mosque" | "white" | null;
   imageUrl: string;
   isFeatured: boolean;
+  isActive: boolean;
   listingType: "sale" | "rent" | null;
   propertyType: "house" | "apartment" | "villa" | "penthouse" | null;
   slug: string;
@@ -41,6 +42,7 @@ export function mapProperty(row: DbProperty): Property {
     tagColor: row.tag_color,
     imageUrl: row.image_url,
     isFeatured: row.is_featured,
+    isActive: row.is_active ?? true,
     listingType: row.listing_type,
     propertyType: row.property_type,
     slug: row.slug || row.id,
@@ -59,8 +61,9 @@ export async function getFeaturedProperties(): Promise<Property[]> {
     .from("properties")
     .select("*")
     .eq("is_featured", true)
+    .eq("is_active", true)
     .order("created_at", { ascending: true })
-    .limit(2); // Always show exactly 2 featured properties
+    .limit(2);
 
   if (error) {
     console.error("Error fetching featured properties:", error);
@@ -98,6 +101,7 @@ export async function getMarketProperties(
     .from("properties")
     .select("*", { count: "exact" })
     .eq("is_featured", false)
+    .eq("is_active", true)
     .order("created_at", { ascending: true });
 
   if (filters.listingType) {
@@ -157,6 +161,7 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
     .from("properties")
     .select("*")
     .or(orQuery)
+    .eq("is_active", true)
     .maybeSingle();
 
   if (error) {

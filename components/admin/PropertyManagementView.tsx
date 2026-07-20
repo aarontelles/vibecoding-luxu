@@ -40,6 +40,7 @@ export default function PropertyManagementView({
       beds: 4,
       baths: 3,
       area: "2,450 sqft",
+      isActive: true,
       price: "$1,250,000",
       monthlyOrSold: "Monthly: $4,500",
       status: "Active",
@@ -54,6 +55,7 @@ export default function PropertyManagementView({
       beds: 2,
       baths: 2,
       area: "1,100 sqft",
+      isActive: true,
       price: "$850,000",
       monthlyOrSold: "Monthly: $3,200",
       status: "Pending",
@@ -68,6 +70,7 @@ export default function PropertyManagementView({
       beds: 3,
       baths: 2,
       area: "1,800 sqft",
+      isActive: true,
       price: "$920,000",
       monthlyOrSold: "Monthly: $3,800",
       status: "Active",
@@ -82,6 +85,7 @@ export default function PropertyManagementView({
       beds: 5,
       baths: 4,
       area: "3,200 sqft",
+      isActive: true,
       price: "$1,450,000",
       monthlyOrSold: "Sold: Oct 12, 2023",
       status: "Sold",
@@ -96,6 +100,7 @@ export default function PropertyManagementView({
       beds: 3,
       baths: 3.5,
       area: "2,800 sqft",
+      isActive: true,
       price: "$4,500,000",
       monthlyOrSold: "Monthly: $15,000",
       status: "Active",
@@ -105,6 +110,7 @@ export default function PropertyManagementView({
     },
   ];
 
+
   // Map real database properties
   const realMappedProperties = properties.map((p, idx) => ({
     id: p.id,
@@ -113,13 +119,26 @@ export default function PropertyManagementView({
     beds: p.beds,
     baths: p.baths,
     area: p.area,
+    isActive: p.isActive,
     price: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(p.price),
     monthlyOrSold: p.priceSuffix ? `Monthly: ${p.priceSuffix}` : p.listingType === "rent" ? "Monthly Rate" : "For Sale",
-    status: p.isFeatured ? "Active" : idx % 5 === 1 ? "Pending" : "Active",
-    statusBadgeClass: p.isFeatured || idx % 5 !== 1
+    status: !p.isActive
+      ? "Inactiva"
+      : p.isFeatured
+      ? "Active"
+      : idx % 5 === 1
+      ? "Pending"
+      : "Active",
+    statusBadgeClass: !p.isActive
+      ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-gray-700"
+      : p.isFeatured || idx % 5 !== 1
       ? "bg-hint-green text-primary border border-primary/10"
       : "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800",
-    dotClass: p.isFeatured || idx % 5 !== 1 ? "bg-primary" : "bg-orange-500",
+    dotClass: !p.isActive
+      ? "bg-gray-400"
+      : p.isFeatured || idx % 5 !== 1
+      ? "bg-primary"
+      : "bg-orange-500",
     imageUrl: p.imageUrl || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=400",
   }));
 
@@ -151,19 +170,28 @@ export default function PropertyManagementView({
     }
   };
 
-  const handleDeleteProperty = async (propertyId: string, title: string) => {
-    if (confirm(`¿Seguro que deseas eliminar "${title}"?`)) {
+  const handleToggleActive = async (propertyId: string, title: string, currentlyActive: boolean) => {
+    const action = currentlyActive ? "desactivar" : "reactivar";
+    if (confirm(`¿Seguro que deseas ${action} "${title}"?`)) {
       try {
-        const { error } = await supabase.from("properties").delete().eq("id", propertyId);
+        const { error } = await supabase
+          .from("properties")
+          .update({ is_active: !currentlyActive })
+          .eq("id", propertyId);
         if (error) {
-          addToast("error", `No se pudo eliminar "${title}": ${error.message}`);
+          addToast("error", `No se pudo ${action} "${title}": ${error.message}`);
         } else {
-          addToast("success", `"${title}" fue eliminada correctamente.`);
+          addToast(
+            "success",
+            currentlyActive
+              ? `"${title}" fue desactivada. Ya no aparecerá en el sitio público.`
+              : `"${title}" fue reactivada y ya está visible en el sitio.`
+          );
           router.refresh();
         }
       } catch (err: unknown) {
-        console.error("Delete error:", err);
-        addToast("error", `Error inesperado al eliminar "${title}".`);
+        console.error("Toggle active error:", err);
+        addToast("error", `Error inesperado al ${action} "${title}".`);
       }
     }
   };
@@ -288,7 +316,9 @@ export default function PropertyManagementView({
         {paginatedItems.map((item) => (
           <div
             key={item.id}
-            className="group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 border-b border-gray-100 dark:border-primary/10 hover:bg-background-light dark:hover:bg-primary/5 transition-colors items-center"
+            className={`group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 border-b border-gray-100 dark:border-primary/10 hover:bg-background-light dark:hover:bg-primary/5 transition-colors items-center ${
+              !item.isActive ? "opacity-60" : ""
+            }`}
           >
             {/* Property Details */}
             <div className="col-span-12 md:col-span-6 flex gap-4 items-center">
@@ -297,8 +327,15 @@ export default function PropertyManagementView({
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                    !item.isActive ? "grayscale" : ""
+                  }`}
                 />
+                {!item.isActive && (
+                  <div className="absolute inset-0 bg-gray-900/30 flex items-center justify-center">
+                    <span className="material-icons text-white text-2xl">visibility_off</span>
+                  </div>
+                )}
               </div>
               <div>
                 <h3
@@ -347,16 +384,22 @@ export default function PropertyManagementView({
               <button
                 onClick={() => handleOpenEditModal(item.id)}
                 className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-hint-green/30 transition-all cursor-pointer"
-                title="Edit Property"
+                title="Editar propiedad"
               >
                 <span className="material-icons text-xl">edit</span>
               </button>
               <button
-                onClick={() => handleDeleteProperty(item.id, item.title)}
-                className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all cursor-pointer"
-                title="Delete Property"
+                onClick={() => handleToggleActive(item.id, item.title, item.isActive ?? true)}
+                className={`p-2 rounded-lg transition-all cursor-pointer ${
+                  item.isActive
+                    ? "text-gray-400 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20"
+                    : "text-gray-400 hover:text-mosque hover:bg-hint-green/30"
+                }`}
+                title={item.isActive ? "Desactivar propiedad" : "Reactivar propiedad"}
               >
-                <span className="material-icons text-xl">delete_outline</span>
+                <span className="material-icons text-xl">
+                  {item.isActive ? "visibility_off" : "visibility"}
+                </span>
               </button>
             </div>
           </div>

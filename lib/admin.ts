@@ -1,5 +1,5 @@
 import "server-only";
-import { createServiceClient, type DbUserRole } from "./supabase";
+import { supabase, createServiceClient, type DbUserRole } from "./supabase";
 
 export type AdminUser = {
   id: string;
@@ -18,8 +18,25 @@ export function isServiceKeyConfigured(): boolean {
 
 /** Obtiene todos los usuarios autenticados junto con sus roles */
 export async function getAdminUsers(): Promise<AdminUser[]> {
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc("get_admin_users");
+    if (!rpcError && rpcData && Array.isArray(rpcData) && rpcData.length > 0) {
+      return rpcData.map((u: Record<string, unknown>) => ({
+        id: String(u.id),
+        email: String(u.email ?? ""),
+        name: String(u.name || (u.email as string)?.split("@")[0] || "Usuario"),
+        avatarUrl: u.avatar_url ? String(u.avatar_url) : null,
+        role: (u.role === "admin" ? "admin" : "user") as "admin" | "user",
+        createdAt: String(u.created_at),
+        lastSignIn: u.last_sign_in_at ? String(u.last_sign_in_at) : null,
+      }));
+    }
+  } catch (err) {
+    console.warn("RPC get_admin_users fetch error, falling back to service key:", err);
+  }
+
   if (!isServiceKeyConfigured()) {
-    console.warn("SUPABASE_SERVICE_ROLE_KEY is not configured. Skipping auth users fetch.");
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not configured.");
     return [];
   }
   const service = createServiceClient();

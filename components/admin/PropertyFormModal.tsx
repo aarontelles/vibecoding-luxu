@@ -691,36 +691,59 @@ export default function PropertyFormModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs text-gray-500 block mb-1 font-sf-pro">
-                        Latitude
-                      </label>
-                      <input
-                        type="number"
-                        step="any"
-                        className="w-full px-3 py-1.5 text-xs rounded border border-gray-200 bg-gray-50 font-sf-pro"
-                        value={lat}
-                        onChange={(e) =>
-                          setLat(e.target.value ? Number(e.target.value) : "")
-                        }
-                      />
+                  <div className="space-y-3 bg-hint-green/10 rounded-lg p-4 border border-hint-green/30">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="material-icons text-mosque text-base">my_location</span>
+                      <span className="text-xs font-semibold text-nordic font-sf-pro uppercase tracking-wider">
+                        Coordenadas GPS
+                      </span>
                     </div>
-                    <div>
-                      <label className="text-xs text-gray-500 block mb-1 font-sf-pro">
-                        Longitude
-                      </label>
-                      <input
-                        type="number"
-                        step="any"
-                        className="w-full px-3 py-1.5 text-xs rounded border border-gray-200 bg-gray-50 font-sf-pro"
-                        value={lng}
-                        onChange={(e) =>
-                          setLng(e.target.value ? Number(e.target.value) : "")
-                        }
-                      />
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          className="text-xs font-medium text-gray-600 block mb-1 font-sf-pro"
+                          htmlFor="lat"
+                        >
+                          Latitud
+                        </label>
+                        <input
+                          id="lat"
+                          type="number"
+                          step="any"
+                          placeholder="ej. 37.4419"
+                          className="w-full px-3 py-2 text-sm rounded-md border border-gray-200 bg-white text-nordic font-sf-pro focus:ring-1 focus:ring-mosque focus:border-mosque transition-all"
+                          value={lat}
+                          onChange={(e) =>
+                            setLat(e.target.value ? Number(e.target.value) : "")
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label
+                          className="text-xs font-medium text-gray-600 block mb-1 font-sf-pro"
+                          htmlFor="lng"
+                        >
+                          Longitud
+                        </label>
+                        <input
+                          id="lng"
+                          type="number"
+                          step="any"
+                          placeholder="ej. -122.143"
+                          className="w-full px-3 py-2 text-sm rounded-md border border-gray-200 bg-white text-nordic font-sf-pro focus:ring-1 focus:ring-mosque focus:border-mosque transition-all"
+                          value={lng}
+                          onChange={(e) =>
+                            setLng(e.target.value ? Number(e.target.value) : "")
+                          }
+                        />
+                      </div>
                     </div>
+                    <p className="text-[11px] text-gray-400 font-sf-pro leading-relaxed">
+                      <span className="material-icons text-[11px] align-middle mr-0.5">info</span>
+                      Usa coordenadas decimales (DD). Puedes obtenerlas en Google Maps → clic derecho sobre el punto.
+                    </p>
                   </div>
+
 
                   <div className="relative h-36 w-full rounded-lg overflow-hidden bg-gray-100 border border-gray-200 group">
                     {/* Map Graphic Preview */}
